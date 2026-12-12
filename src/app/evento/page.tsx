@@ -31,6 +31,7 @@ import {
   MapPinIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { ids } from "@/lib/seo";
 
 const prox = proximoEncontro;
 
@@ -104,10 +105,11 @@ const eventoJsonLd = {
       },
       organizer: {
         "@type": "Person",
-        name: "Marília Santos — Psicóloga Clínica",
+        "@id": ids.marilia,
+        name: "Marília Santos",
         url: site.url,
       },
-      performer: { "@type": "Person", name: "Marília Santos" },
+      performer: { "@type": "Person", "@id": ids.marilia, name: "Marília Santos" },
       offers: {
         "@type": "Offer",
         price: evento.precoPorEncontro.toFixed(2),

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { site, whatsappUrl, mensagens } from "@/lib/site";
+import { paginas } from "@/lib/paginas";
 import { WhatsAppIcon, MapPinIcon } from "@/components/icons";
 
 export default function Footer() {
@@ -33,17 +34,26 @@ export default function Footer() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 text-sm sm:gap-16">
+          <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3 sm:gap-12 lg:gap-16">
+            <div>
+              <p className="mb-3 font-semibold tracking-wide text-white uppercase">
+                Atendimentos
+              </p>
+              <ul className="space-y-2 text-blush-200/90">
+                {paginas.map((p) => (
+                  <li key={p.path}>
+                    <Link href={p.path} className="hover:text-white">
+                      {p.nome}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div>
               <p className="mb-3 font-semibold tracking-wide text-white uppercase">
                 Navegue
               </p>
               <ul className="space-y-2 text-blush-200/90">
-                <li>
-                  <Link href="/#atendimentos" className="hover:text-white">
-                    Atendimentos
-                  </Link>
-                </li>
                 <li>
                   <Link href="/#sobre" className="hover:text-white">
                     Sobre a Marília
@@ -66,7 +76,7 @@ export default function Footer() {
                 </li>
               </ul>
             </div>
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <p className="mb-3 font-semibold tracking-wide text-white uppercase">
                 Contato
               </p>

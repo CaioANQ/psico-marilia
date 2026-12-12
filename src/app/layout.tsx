@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Figtree } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { site } from "@/lib/site";
+import { siteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -20,12 +21,15 @@ const figtree = Figtree({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default:
-      "Psicóloga no Ipiranga e Online · Terapia Individual e de Casal | Marília Santos",
+    default: "Psicóloga em São Paulo (Ipiranga) e Online | Marília Santos",
     template: "%s · Marília Santos Psicóloga",
   },
   description:
-    "Psicóloga clínica no Ipiranga (São Paulo) e online para todo o Brasil. Terapia individual, terapia de casal e grupos terapêuticos com Marília Santos, CRP 06/110313. Agende pelo WhatsApp.",
+    "Psicóloga no Ipiranga, São Paulo, e online para todo o Brasil. Terapia individual, de casal e para dependência emocional com Marília Santos, CRP 06/110313.",
+  applicationName: "Marília Santos · Psicóloga",
+  authors: [{ name: "Marília Santos", url: site.url }],
+  creator: "Marília Santos",
+  category: "health",
   keywords: [
     "psicóloga",
     "psicólogo Ipiranga",
@@ -38,15 +42,17 @@ export const metadata: Metadata = {
     "terapia para relacionamentos",
     "psicoterapia",
     "dependência emocional",
+    "psicóloga dependência emocional",
+    "psicóloga Sacomã",
+    "psicóloga Vila Mariana",
     "grupos terapêuticos",
   ],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "pt_BR",
     url: "/",
     siteName: "Marília Santos · Psicóloga",
-    title: "Psicóloga no Ipiranga e Online · Terapia Individual e de Casal",
+    title: "Psicóloga em São Paulo (Ipiranga) e Online · Marília Santos",
     description:
       "Psicoterapia para relações mais conscientes e saudáveis. Presencial no Ipiranga (SP) e online para todo o Brasil — CRP 06/110313.",
     images: [
@@ -60,10 +66,16 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Psicóloga no Ipiranga e Online | Marília Santos",
+    title: "Psicóloga em São Paulo (Ipiranga) e Online | Marília Santos",
     description:
       "Terapia individual, terapia de casal e grupos terapêuticos — presencial no Ipiranga (SP) e online.",
     images: ["/images/og-home.jpg"],
+  },
+  verification: {
+    google: site.verificacao.google || undefined,
+    other: site.verificacao.bing
+      ? { "msvalidate.01": site.verificacao.bing }
+      : undefined,
   },
   robots: {
     index: true,
@@ -77,81 +89,6 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${site.url}/#website`,
-      url: site.url,
-      name: "Marília Santos · Psicóloga",
-      alternateName: "Psicóloga Marília Santos",
-      inLanguage: "pt-BR",
-      publisher: { "@id": `${site.url}/#psicologa` },
-    },
-    {
-      "@type": "Psychologist",
-      "@id": `${site.url}/#psicologa`,
-      name: "Marília Santos — Psicóloga Clínica",
-      description:
-        "Psicoterapia para relações mais conscientes e saudáveis. Terapia individual, terapia de casal e grupos terapêuticos — presencial no Ipiranga (São Paulo) e online para todo o Brasil.",
-      url: site.url,
-      telephone: "+5511996864135",
-      image: `${site.url}/images/marilia/retrato.jpg`,
-      logo: `${site.url}/images/logo.png`,
-      identifier: "CRP 06/110313",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: site.endereco.rua,
-        addressLocality: "São Paulo",
-        addressRegion: "SP",
-        addressCountry: "BR",
-      },
-      areaServed: [
-        { "@type": "City", name: "São Paulo" },
-        { "@type": "Country", name: "Brasil" },
-      ],
-      priceRange: "$$",
-      knowsAbout: [
-        "Terapia de casal",
-        "Terapia para relacionamentos",
-        "Dependência emocional",
-        "Terapia Cognitivo-Comportamental",
-        "Grupos terapêuticos",
-      ],
-      makesOffer: [
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Terapia individual",
-            description:
-              "Sessões de 50 minutos, presenciais no Ipiranga ou online.",
-          },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Terapia de casal (terapia para relacionamentos)",
-            description:
-              "Sessões de 1h20 para casais e vínculos, presenciais ou online.",
-          },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Service",
-            name: "Grupos terapêuticos",
-            description:
-              "Encontros em grupo sobre vínculos, pertencimento e padrões relacionais.",
-          },
-        },
-      ],
-    },
-  ],
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -160,7 +97,7 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
         />
         {children}
         <Analytics />

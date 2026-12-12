@@ -16,10 +16,24 @@ export const site = {
     rua: "Rua Bom Pastor, 2224",
     bairro: "Ipiranga",
     cidadeUf: "São Paulo/SP",
+    cep: "04203-002",
+    /** Coordenadas do consultório (OpenStreetMap) — usadas nos dados estruturados */
+    geo: { lat: -23.5961674, lng: -46.6061607 },
+    /** Metrô mais próximo (Linha 2‑Verde), a menos de 1 km em linha reta */
+    metro: "Sacomã e Alto do Ipiranga (Linha 2‑Verde)",
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Rua+Bom+Pastor%2C+2224+-+Ipiranga%2C+S%C3%A3o+Paulo+-+SP",
   },
   url: "https://www.mariliasantospsicologa.com.br",
+  /**
+   * Códigos de verificação de propriedade do site. Cole aqui só o valor do
+   * atributo content da meta tag que o Google Search Console / Bing Webmaster
+   * Tools mostrarem (ex.: "abc123..."). Vazio = não publica a tag.
+   */
+  verificacao: {
+    google: "",
+    bing: "",
+  },
 };
 
 export function whatsappUrl(mensagem: string): string {

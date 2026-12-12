@@ -10,6 +10,11 @@ inscrição integrada ao Google Forms e pagamento via **PIX** (QR Code + copia e
 | --- | --- |
 | `/` | Site institucional: atendimentos, sobre, avaliações do Google, quando buscar terapia, como funciona, FAQ e contato |
 | `/evento` | Landing do evento: próximo encontro, galeria de fotos dos encontros já realizados, local, inscrição em 2 etapas e pagamento PIX |
+| `/psicologa-ipiranga` | Página para buscas locais: consultório no Ipiranga, metrô, bairros vizinhos |
+| `/terapia-online` | Página para buscas de "psicóloga online" / "terapia online" |
+| `/terapia-de-casal` | Página de terapia de casal (Ipiranga e online) |
+| `/dependencia-emocional` | Página de terapia individual para dependência emocional |
+| `/llms.txt` | Resumo em texto para assistentes de IA (ChatGPT, Claude, Perplexity…) |
 | `/api/inscricao` | Recebe a inscrição e registra no Google Forms existente da Marília |
 
 ## Como rodar
@@ -30,6 +35,22 @@ Praticamente tudo que muda com frequência está em **`src/lib/site.ts`**:
 
 Textos das seções ficam em `src/app/page.tsx` (home) e `src/app/evento/page.tsx` +
 `src/components/evento/InscricaoCard.tsx` (evento).
+
+### SEO (Google e buscas de IA)
+
+- **Páginas de atendimento:** todo o texto fica em `src/lib/paginas.ts`; o layout
+  é um só (`src/components/PaginaAtendimento.tsx`). Para criar outra página,
+  adicione um objeto em `paginas` e uma pasta em `src/app/<rota>/page.tsx` igual
+  às existentes — ela entra sozinha no rodapé, no sitemap e no `llms.txt`.
+- **Dados estruturados (schema.org):** `src/lib/seo.ts` descreve a Marília
+  (`Person`, com CRP e formação) e o consultório (`MedicalBusiness`, com endereço,
+  CEP e coordenadas). Quando ela tiver Instagram/Doctoralia, adicione as URLs em
+  `perfis` — isso liga as identidades dela para o Google e as IAs.
+- **Search Console / Bing:** cole o código de verificação em
+  `site.verificacao` (`src/lib/site.ts`).
+- **Domínio único:** `next.config.ts` redireciona `mariliasantospsicologa.com.br`
+  (sem www) e `psico-marilia.vercel.app` para `https://www.…`.
+- Ao revisar textos, atualize a data `revisado` em `src/app/sitemap.ts`.
 
 ### Encontros do evento
 

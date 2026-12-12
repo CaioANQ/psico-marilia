@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -31,6 +32,10 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
 const servicos = [
   {
     titulo: "Terapia individual",
@@ -41,6 +46,7 @@ const servicos = [
     alt: "Marília Santos na poltrona do consultório, no Ipiranga",
     foco: "object-[50%_72%]",
     mensagem: mensagens.individual,
+    pagina: "/dependencia-emocional",
   },
   {
     titulo: "Terapia para relacionamentos",
@@ -51,6 +57,7 @@ const servicos = [
     alt: fotosMarilia.museuDoIpiranga.alt,
     foco: "object-[62%_40%]",
     mensagem: mensagens.relacionamentos,
+    pagina: "/terapia-de-casal",
   },
   {
     titulo: "Grupos terapêuticos",
@@ -61,6 +68,7 @@ const servicos = [
     alt: "Marília Santos conduzindo um encontro do grupo terapêutico Vamos falar de amor?",
     foco: "object-[35%_40%]",
     mensagem: mensagens.grupos,
+    pagina: "/evento",
   },
 ];
 
@@ -149,11 +157,14 @@ export default function Home() {
               <Reveal>
                 <p className="inline-flex items-center gap-2 rounded-full border border-blush-300/60 bg-cream/70 px-4 py-1.5 text-xs font-semibold tracking-wide text-plum-700 uppercase backdrop-blur">
                   <FlowerIcon className="h-3.5 w-3.5 text-rose-400" />
-                  Psicóloga Clínica · CRP {site.crp}
+                  Marília Santos · CRP {site.crp}
                 </p>
               </Reveal>
               <Reveal delay={80}>
                 <h1 className="font-display mt-5 text-4xl leading-[1.08] font-semibold text-plum-900 sm:text-5xl lg:text-[3.4rem]">
+                  <span className="mb-4 block font-sans text-base font-semibold tracking-wide text-plum-600 sm:text-lg">
+                    Psicóloga em São Paulo (Ipiranga) e online
+                  </span>
                   Psicoterapia para relações mais{" "}
                   <em className="text-plum-600 not-italic underline decoration-rose-300 decoration-4 underline-offset-8">
                     conscientes
@@ -266,9 +277,21 @@ export default function Home() {
                 Como posso te acompanhar
               </h2>
               <p className="mt-4 text-lg text-ink-soft">
-                Cada história pede um cuidado. Os atendimentos acontecem
-                presencialmente no Ipiranga ou online, sempre com escuta,
-                profundidade e respeito ao seu tempo.
+                Cada história pede um cuidado. Os atendimentos acontecem{" "}
+                <Link
+                  href="/psicologa-ipiranga"
+                  className="font-medium text-plum-700 underline decoration-rose-300 underline-offset-4 hover:text-plum-900"
+                >
+                  presencialmente no Ipiranga
+                </Link>{" "}
+                ou{" "}
+                <Link
+                  href="/terapia-online"
+                  className="font-medium text-plum-700 underline decoration-rose-300 underline-offset-4 hover:text-plum-900"
+                >
+                  online
+                </Link>
+                , sempre com escuta, profundidade e respeito ao seu tempo.
               </p>
             </Reveal>
 
@@ -300,15 +323,25 @@ export default function Home() {
                     <p className="mt-3 flex-1 leading-relaxed text-ink-soft">
                       {s.descricao}
                     </p>
-                    <a
-                      href={whatsappUrl(s.mensagem)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-plum-600 transition-colors hover:text-plum-800"
-                    >
-                      Agendar pelo WhatsApp
-                      <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </a>
+                    <div className="mt-5 flex items-center justify-between gap-4 border-t border-blush-100 pt-4">
+                      <Link
+                        href={s.pagina}
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-plum-600 transition-colors hover:text-plum-800"
+                      >
+                        Saiba mais
+                        <span className="sr-only"> sobre {s.titulo.toLowerCase()}</span>
+                        <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                      <a
+                        href={whatsappUrl(s.mensagem)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-plum-800"
+                      >
+                        <WhatsAppIcon className="h-4 w-4" />
+                        Agendar
+                      </a>
+                    </div>
                   </div>
                 </Reveal>
               ))}
@@ -370,8 +403,9 @@ export default function Home() {
               <Reveal delay={100}>
                 <div className="mt-6 space-y-4 leading-relaxed text-ink-soft">
                   <p>
-                    Sou a Marília, psicóloga clínica no Ipiranga, em São Paulo.
-                    Atendo pessoas que desejam compreender e transformar suas
+                    Sou a Marília Santos, psicóloga clínica no Ipiranga, em São
+                    Paulo, e também atendo online, para todo o Brasil. Acompanho
+                    pessoas que desejam compreender e transformar suas
                     formas de amar, se vincular e se posicionar nas relações —
                     sejam elas afetivas, familiares ou consigo mesmas.
                   </p>
@@ -492,6 +526,13 @@ export default function Home() {
                   — não por falta de vontade de mudar, mas porque ainda não
                   tivemos espaço para compreendê-los. A terapia é esse espaço.
                 </p>
+                <Link
+                  href="/dependencia-emocional"
+                  className="mt-4 flex w-max items-center gap-1.5 text-sm font-semibold text-rose-300 transition-colors hover:text-white"
+                >
+                  Entenda a dependência emocional
+                  <ArrowRightIcon className="h-4 w-4" />
+                </Link>
                 <a
                   href={whatsappUrl(mensagens.agendar)}
                   target="_blank"
@@ -767,6 +808,13 @@ export default function Home() {
                         <p className="text-ink-soft">
                           Para todo o Brasil, por videochamada segura.
                         </p>
+                        <Link
+                          href="/terapia-online"
+                          className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-plum-600 hover:text-plum-800"
+                        >
+                          Como funciona a terapia online
+                          <ArrowRightIcon className="h-3.5 w-3.5" />
+                        </Link>
                       </div>
                     </li>
                   </ul>
