@@ -49,14 +49,21 @@ export const metadata: Metadata = {
     title: "Psicóloga no Ipiranga e Online · Terapia Individual e de Casal",
     description:
       "Psicoterapia para relações mais conscientes e saudáveis. Presencial no Ipiranga (SP) e online para todo o Brasil — CRP 06/110313.",
-    images: [{ url: "/images/marilia.jpg", width: 1024, height: 1024 }],
+    images: [
+      {
+        url: "/images/og-home.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Marília Santos, psicóloga clínica, em frente ao Museu do Ipiranga",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Psicóloga no Ipiranga e Online | Marília Santos",
     description:
       "Terapia individual, terapia de casal e grupos terapêuticos — presencial no Ipiranga (SP) e online.",
-    images: ["/images/marilia.jpg"],
+    images: ["/images/og-home.jpg"],
   },
   robots: {
     index: true,
@@ -90,7 +97,7 @@ const jsonLd = {
         "Psicoterapia para relações mais conscientes e saudáveis. Terapia individual, terapia de casal e grupos terapêuticos — presencial no Ipiranga (São Paulo) e online para todo o Brasil.",
       url: site.url,
       telephone: "+5511996864135",
-      image: `${site.url}/images/marilia.jpg`,
+      image: `${site.url}/images/marilia/retrato.jpg`,
       logo: `${site.url}/images/logo.png`,
       identifier: "CRP 06/110313",
       address: {

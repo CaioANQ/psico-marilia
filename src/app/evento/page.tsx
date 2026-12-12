@@ -3,15 +3,19 @@ import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import InscricaoCard from "@/components/evento/InscricaoCard";
+import GaleriaEvento from "@/components/evento/GaleriaEvento";
 import Estrelas from "@/components/avaliacoes/Estrelas";
 import { google } from "@/lib/avaliacoes";
+import { fotosEvento, fotosMarilia, galeriaEvento } from "@/lib/fotos";
 import {
-  datasDisponiveisDisplay,
   encontrosDisponiveis,
+  encontrosRealizados,
   evento,
   formatBRL,
   inscricoesAbertas,
   mensagens,
+  nomeDoEncontro,
+  proximoEncontro,
   site,
   whatsappUrl,
 } from "@/lib/site";
@@ -28,15 +32,32 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 
+const prox = proximoEncontro;
+
+/** "Quinta, 17 de dezembro" */
+const dataDoProximo = prox
+  ? `${prox.diaSemana ? `${prox.diaSemana.split("-")[0].replace(/^./, (c) => c.toUpperCase())}, ` : ""}${prox.dataLonga}`
+  : null;
+
 export const metadata: Metadata = {
-  title: "Vamos falar de amor? ☕ Grupo terapêutico no Kiki Café · Ipiranga",
+  title: prox
+    ? `Vamos falar de amor? ☕ ${prox.rotulo ?? "Próximo encontro"} · ${prox.data} no Kiki Café`
+    : "Vamos falar de amor? ☕ Grupo terapêutico no Kiki Café · Ipiranga",
   description: `${evento.descricaoCurta} Inscrição rápida e pagamento por PIX.`,
   alternates: { canonical: "/evento" },
   openGraph: {
-    title: "Vamos falar de amor? ☕",
+    title: prox
+      ? `Vamos falar de amor? ☕ ${prox.titulo}`
+      : "Vamos falar de amor? ☕",
     url: "/evento",
     description: evento.descricaoCurta,
-    images: [{ url: "/images/evento-banner.png", width: 1983, height: 496 }],
+    images: [{ url: "/images/og-evento.jpg", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vamos falar de amor? ☕",
+    description: evento.descricaoCurta,
+    images: ["/images/og-evento.jpg"],
   },
 };
 
@@ -59,13 +80,16 @@ const eventoJsonLd = {
     // não devem aparecer como eventos disponíveis nos resultados de busca.
     ...encontrosDisponiveis.map((e) => ({
       "@type": "Event",
-      name: `${evento.nome} — Encontro ${evento.encontros.indexOf(e) + 1}: ${e.titulo}`,
-      description: `${e.pergunta} Grupo terapêutico conduzido pela psicóloga Marília Santos (CRP 06/110313), no ${evento.local}, Ipiranga — São Paulo.`,
+      name: `${evento.nome} — ${nomeDoEncontro(e)}: ${e.titulo}`,
+      description: `${e.pergunta} ${e.descricao?.join(" ") ?? ""} Grupo terapêutico conduzido pela psicóloga Marília Santos (CRP 06/110313), no ${evento.local}, Ipiranga — São Paulo.`.replace(/\s+/g, " "),
       startDate: `${e.iso}T19:00:00-03:00`,
       endDate: `${e.iso}T20:30:00-03:00`,
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       eventStatus: "https://schema.org/EventScheduled",
-      image: `${site.url}/images/evento-banner.png`,
+      image: [
+        `${site.url}/images/og-evento.jpg`,
+        `${site.url}${fotosEvento.turma.src}`,
+      ],
       inLanguage: "pt-BR",
       location: {
         "@type": "Place",
@@ -90,28 +114,29 @@ const eventoJsonLd = {
         priceCurrency: "BRL",
         availability: "https://schema.org/InStock",
         url: `${site.url}/evento`,
-        validFrom: "2026-08-10",
+        validFrom: "2026-12-11",
       },
     })),
   ],
 };
 
-const paraQuem = [
+const paraQuemPadrao = [
   "Sente que seus relacionamentos seguem sempre o mesmo roteiro",
   "Quer entender por que se aproxima de determinadas pessoas",
-  "Já permaneceu em relações que faziam sofrer — e quer compreender o porquê",
   "Deseja construir vínculos mais conscientes e saudáveis",
   "Gosta de trocar experiências em um ambiente acolhedor (com um bom café ☕)",
 ];
 
+const paraQuem = prox?.paraQuem ?? paraQuemPadrao;
+
 const comoParticipar = [
   {
     titulo: "Preencha a inscrição",
-    texto: "Leva menos de um minuto — nome, contato e os encontros que você quer viver.",
+    texto: "Leva menos de um minuto: nome, WhatsApp e e-mail.",
   },
   {
     titulo: "Pague via PIX",
-    texto: "O QR Code aparece na hora, já com o valor certinho da sua escolha.",
+    texto: "O QR Code aparece na hora, já com o valor certinho.",
   },
   {
     titulo: "Envie o comprovante",
@@ -121,13 +146,14 @@ const comoParticipar = [
 
 const faqsEvento = [
   {
-    pergunta: "Posso participar de apenas um encontro?",
-    resposta: `Sim! Cada encontro custa ${formatBRL(evento.precoPorEncontro)} e tem tema próprio. Mas os quatro se complementam — participar da jornada completa potencializa a experiência.`,
+    pergunta: "Preciso ter participado dos encontros anteriores?",
+    resposta:
+      "Não. Cada encontro do Vamos falar de amor? tem tema próprio e é completo em si. Você pode chegar agora, mesmo sem ter participado da primeira jornada.",
   },
   {
     pergunta: "Preciso já ter feito terapia antes?",
     resposta:
-      "Não. O grupo é aberto a qualquer pessoa interessada em compreender melhor sua forma de amar — solteira, namorando ou casada. Não é preciso nenhuma experiência prévia.",
+      "Não. O grupo é aberto a qualquer pessoa interessada em compreender melhor suas relações — solteira, namorando ou casada. Não é preciso nenhuma experiência prévia.",
   },
   {
     pergunta: "É terapia em grupo?",
@@ -135,14 +161,13 @@ const faqsEvento = [
       "É um grupo terapêutico de reflexão conduzido por psicóloga, com atividades e discussões baseadas na Psicologia. É um espaço de escuta e troca — e não substitui a psicoterapia individual.",
   },
   {
-    pergunta: "E se eu pagar e não puder ir em uma data?",
-    resposta:
-      "Sem estresse: me chama no WhatsApp que encontramos juntas(os) a melhor solução.",
+    pergunta: "Quanto custa e como funciona o pagamento?",
+    resposta: `O encontro custa ${formatBRL(evento.precoPorEncontro)}, pago por PIX (o QR Code aparece logo depois da inscrição). A vaga é confirmada quando você envia o comprovante pelo WhatsApp.`,
   },
   {
-    pergunta: "Como funciona o pagamento?",
+    pergunta: "E se eu pagar e não puder ir?",
     resposta:
-      "O pagamento é por PIX, no valor total dos encontros escolhidos. A vaga é confirmada quando você envia o comprovante pelo WhatsApp.",
+      "Sem estresse: me chama no WhatsApp que encontramos juntas(os) a melhor solução.",
   },
 ];
 
@@ -196,7 +221,7 @@ export default function EventoPage() {
           </div>
           <div
             aria-hidden
-            className="absolute bottom-10 left-[6%] hidden text-rose-300/50 lg:block"
+            className="absolute top-[22rem] left-[6%] hidden text-rose-300/50 lg:block"
           >
             <FlowerIcon className="h-16 w-16" />
           </div>
@@ -205,7 +230,9 @@ export default function EventoPage() {
             <Reveal>
               <p className="inline-flex items-center gap-2 rounded-full border border-latte-200 bg-cream/80 px-5 py-2 text-xs font-semibold tracking-wide text-latte-800 uppercase backdrop-blur">
                 <CoffeeIcon className="h-4 w-4" />
-                Grupo terapêutico · 4 encontros · {evento.local}
+                {prox
+                  ? `${prox.rotulo ?? "Próximo encontro"} · ${evento.local}`
+                  : `Grupo terapêutico · ${evento.local}`}
               </p>
             </Reveal>
             <Reveal delay={80}>
@@ -215,34 +242,53 @@ export default function EventoPage() {
                 de <em className="text-plum-600 not-italic underline decoration-rose-300 decoration-8 underline-offset-[10px]">amor</em>?
               </h1>
             </Reveal>
-            <Reveal delay={160}>
-              <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
-                Você já se perguntou por que alguns relacionamentos parecem
-                seguir sempre o mesmo roteiro? Em 4 encontros — em um ambiente
-                acolhedor, intimista e com um bom café — vamos refletir sobre
-                nossas histórias, crenças e experiências afetivas.
+            {prox && (
+              <Reveal delay={140}>
+                <p className="font-display mx-auto mt-7 max-w-2xl text-2xl leading-snug font-medium text-plum-700 sm:text-3xl">
+                  {prox.titulo}
+                </p>
+              </Reveal>
+            )}
+            <Reveal delay={200}>
+              <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
+                {prox ? (
+                  <>
+                    {prox.pergunta} Uma noite para conversar sobre as relações
+                    que dezembro desperta em nós — em um ambiente acolhedor,
+                    intimista e com um bom café.
+                  </>
+                ) : (
+                  <>
+                    Você já se perguntou por que alguns relacionamentos parecem
+                    seguir sempre o mesmo roteiro? Encontros em um ambiente
+                    acolhedor, intimista e com um bom café para refletir sobre
+                    nossas histórias, crenças e experiências afetivas.
+                  </>
+                )}
               </p>
             </Reveal>
-            <Reveal delay={240}>
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold text-plum-800">
-                <span className="inline-flex items-center gap-2 rounded-full bg-cream/90 px-4 py-2.5 shadow-card">
-                  <CalendarIcon className="h-4 w-4 text-latte-600" />
-                  {datasDisponiveisDisplay}
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-cream/90 px-4 py-2.5 shadow-card">
-                  <ClockIcon className="h-4 w-4 text-latte-600" />
-                  Quintas · {evento.horario}
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-cream/90 px-4 py-2.5 shadow-card">
-                  <MapPinIcon className="h-4 w-4 text-latte-600" />
-                  {evento.local} · Ipiranga
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-plum-700 px-4 py-2.5 text-white shadow-card">
-                  <HeartIcon className="h-4 w-4" />
-                  {formatBRL(evento.precoPorEncontro)} por encontro
-                </span>
-              </div>
-            </Reveal>
+            {prox && (
+              <Reveal delay={260}>
+                <div className="mt-9 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold text-plum-800">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-cream/90 px-4 py-2.5 shadow-card">
+                    <CalendarIcon className="h-4 w-4 text-latte-600" />
+                    {dataDoProximo}
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-cream/90 px-4 py-2.5 shadow-card">
+                    <ClockIcon className="h-4 w-4 text-latte-600" />
+                    {evento.horario}
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-cream/90 px-4 py-2.5 shadow-card">
+                    <MapPinIcon className="h-4 w-4 text-latte-600" />
+                    {evento.local} · Ipiranga
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-plum-700 px-4 py-2.5 text-white shadow-card">
+                    <HeartIcon className="h-4 w-4" />
+                    {formatBRL(evento.precoPorEncontro)}
+                  </span>
+                </div>
+              </Reveal>
+            )}
             <Reveal delay={320}>
               {inscricoesAbertas ? (
                 <>
@@ -259,141 +305,202 @@ export default function EventoPage() {
                 </>
               ) : (
                 <p className="mx-auto mt-10 max-w-md rounded-2xl bg-cream/90 px-6 py-4 text-sm leading-relaxed font-medium text-plum-800 shadow-card">
-                  Os 4 encontros já aconteceram. Quer ser avisada(o) quando
-                  vier a próxima turma? Chama a gente no WhatsApp. 💌
+                  Os encontros desta temporada já aconteceram. Quer ser
+                  avisada(o) quando vier o próximo? Chama a gente no WhatsApp. 💌
                 </p>
               )}
             </Reveal>
           </div>
 
-          {/* Banner oficial do evento */}
-          <div className="mx-auto mt-12 max-w-5xl px-4 sm:mt-16 sm:px-6">
+          {/* Fotos reais dos encontros */}
+          <div className="mx-auto mt-14 max-w-5xl px-4 sm:mt-16 sm:px-6">
             <Reveal delay={420}>
-              <Image
-                src="/images/evento-banner.png"
-                alt="Convite oficial do evento Vamos falar de amor? — um encontro para compreender, ressignificar e transformar a forma como amamos, com café e quitutes"
-                width={1983}
-                height={496}
-                priority
-                quality={90}
-                sizes="(max-width: 1024px) 100vw, 976px"
-                className="w-full rounded-2xl border-4 border-cream shadow-lift sm:rounded-[1.75rem] sm:border-8"
-              />
+              <div className="grid grid-cols-2 gap-3 sm:h-[24rem] sm:grid-cols-3 sm:grid-rows-2 sm:gap-4 lg:h-[30rem]">
+                <div className="relative col-span-2 aspect-[4/3] overflow-hidden rounded-2xl border-4 border-cream shadow-lift sm:row-span-2 sm:aspect-auto sm:rounded-[1.75rem] sm:border-8">
+                  <Image
+                    src={fotosEvento.mesaConversa.src}
+                    alt={fotosEvento.mesaConversa.alt}
+                    fill
+                    priority
+                    quality={85}
+                    sizes="(max-width: 640px) 100vw, 640px"
+                    className="object-cover object-[50%_60%]"
+                  />
+                </div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border-4 border-cream shadow-card sm:aspect-auto sm:rounded-[1.5rem] sm:border-[6px]">
+                  <Image
+                    src={fotosEvento.caderno.src}
+                    alt={fotosEvento.caderno.alt}
+                    fill
+                    quality={85}
+                    sizes="(max-width: 640px) 50vw, 320px"
+                    className="object-cover object-[60%_50%]"
+                  />
+                </div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border-4 border-cream shadow-card sm:aspect-auto sm:rounded-[1.5rem] sm:border-[6px]">
+                  <Image
+                    src={fotosEvento.mariliaConduzindo.src}
+                    alt={fotosEvento.mariliaConduzindo.alt}
+                    fill
+                    quality={85}
+                    sizes="(max-width: 640px) 50vw, 320px"
+                    className="object-cover object-[30%_40%]"
+                  />
+                </div>
+              </div>
+              <p className="mt-4 text-center text-xs text-ink-soft sm:text-sm">
+                Fotos da primeira jornada do grupo, em {evento.primeiraJornada},
+                no {evento.local}
+              </p>
             </Reveal>
           </div>
         </section>
+
+        {/* ===== O TEMA ===== */}
+        {prox && (
+          <section className="overflow-hidden bg-cream py-20 sm:py-28">
+            <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+              <Reveal className="relative mx-auto w-full max-w-sm lg:max-w-none">
+                <div
+                  aria-hidden
+                  className="absolute -top-5 -left-5 h-full w-full rounded-[2rem] bg-latte-100"
+                />
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift">
+                  <Image
+                    src={fotosMarilia.cafeReflexao.src}
+                    alt={fotosMarilia.cafeReflexao.alt}
+                    fill
+                    quality={85}
+                    sizes="(max-width: 1024px) 384px, 460px"
+                    className="object-cover object-[50%_35%]"
+                  />
+                </div>
+                <div className="absolute -right-3 -bottom-5 flex items-center gap-3 rounded-2xl bg-cream px-4 py-3 shadow-card sm:-right-6">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-latte-100 text-latte-800">
+                    <CalendarIcon className="h-5 w-5" />
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-sm font-bold text-plum-900">
+                      {prox.dataLonga}
+                    </span>
+                    <span className="block text-xs text-ink-soft">
+                      {evento.horario} · {evento.local}
+                    </span>
+                  </span>
+                </div>
+              </Reveal>
+
+              <div>
+                <Reveal>
+                  <p className="text-sm font-semibold tracking-[0.18em] text-latte-600 uppercase">
+                    O tema do encontro
+                  </p>
+                  <h2 className="font-display mt-3 text-3xl leading-tight font-semibold text-plum-900 sm:text-4xl lg:text-[2.6rem]">
+                    {prox.pergunta}
+                  </h2>
+                </Reveal>
+                <Reveal delay={100}>
+                  <div className="mt-6 space-y-4 text-lg leading-relaxed text-ink-soft">
+                    {prox.descricao?.map((p) => <p key={p}>{p}</p>)}
+                  </div>
+                </Reveal>
+                {prox.destaque && (
+                  <Reveal delay={180}>
+                    <figure className="mt-8 rounded-3xl bg-blush-50 p-6 sm:p-7">
+                      <HeartIcon className="h-6 w-6 text-rose-400" />
+                      <blockquote className="font-display mt-3 text-xl leading-snug font-medium text-plum-800 sm:text-2xl">
+                        {prox.destaque}
+                      </blockquote>
+                      <figcaption className="mt-4 text-sm font-semibold text-ink-soft">
+                        — Marília Santos, psicóloga
+                      </figcaption>
+                    </figure>
+                  </Reveal>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ===== PARA QUEM ===== */}
-        <section className="bg-cream py-20 sm:py-24">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
-            <Reveal className="relative order-2 lg:order-1">
-              <div
-                aria-hidden
-                className="absolute -top-5 -left-5 h-full w-full rounded-[2rem] bg-latte-100"
-              />
-              <div className="relative overflow-hidden rounded-[2rem] shadow-lift">
-                <Image
-                  src="/images/grupo.jpg"
-                  alt="Grupo de pessoas conversando em círculo, em ambiente acolhedor"
-                  width={1400}
-                  height={933}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+        <section className="py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <Reveal className="mx-auto max-w-2xl text-center">
+              <p className="text-sm font-semibold tracking-[0.18em] text-latte-600 uppercase">
+                {prox ? "Esse encontro é pra você que…" : "Esse grupo é pra você que…"}
+              </p>
+              <h2 className="font-display mt-3 text-3xl font-semibold text-plum-900 sm:text-4xl">
+                {prox
+                  ? "Se dezembro pesa, você não está só."
+                  : "Compreender a própria forma de amar muda tudo"}
+              </h2>
             </Reveal>
-            <div className="order-1 lg:order-2">
-              <Reveal>
-                <p className="text-sm font-semibold tracking-[0.18em] text-latte-600 uppercase">
-                  Esse grupo é pra você que…
-                </p>
-                <h2 className="font-display mt-3 text-3xl font-semibold text-plum-900 sm:text-4xl">
-                  Compreender a própria forma de amar muda tudo
-                </h2>
-              </Reveal>
-              <ul className="mt-8 space-y-4">
-                {paraQuem.map((item, i) => (
-                  <Reveal key={item} as="li" delay={i * 80} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blush-200 text-plum-700">
-                      <CheckIcon className="h-3.5 w-3.5" />
-                    </span>
-                    <p className="leading-relaxed text-ink-soft">{item}</p>
-                  </Reveal>
-                ))}
-              </ul>
-            </div>
+            <ul className="mt-12 flex flex-wrap justify-center gap-4">
+              {paraQuem.map((item, i) => (
+                <Reveal
+                  key={item}
+                  as="li"
+                  delay={i * 80}
+                  className="w-full rounded-3xl border border-blush-100 bg-cream p-6 shadow-card sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)]"
+                >
+                  <HeartIcon className="h-5 w-5 text-rose-400" />
+                  <p className="mt-3 leading-snug text-plum-900">{item}</p>
+                </Reveal>
+              ))}
+            </ul>
           </div>
         </section>
 
-        {/* ===== OS 4 ENCONTROS ===== */}
+        {/* ===== GALERIA — PRIMEIRA JORNADA ===== */}
         <section className="bg-plum-900 py-20 text-blush-100 sm:py-28">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="mx-auto max-w-2xl text-center">
+            <Reveal className="max-w-2xl">
               <p className="text-sm font-semibold tracking-[0.18em] text-rose-300 uppercase">
-                A jornada
+                Como são os encontros
               </p>
               <h2 className="font-display mt-3 text-3xl font-semibold text-white sm:text-4xl">
-                O que veremos em cada encontro
+                Um pouco do que já vivemos juntos
               </h2>
-              <p className="mt-4 text-blush-200/85">
-                Atividades, discussões e reflexões baseadas na Psicologia —
-                conduzidas pela psicóloga Marília Santos.
+              <p className="mt-4 text-lg leading-relaxed text-blush-200/85">
+                Em {evento.primeiraJornada}, a primeira jornada do “
+                {evento.nome}” reuniu um grupo no {evento.local} em{" "}
+                {encontrosRealizados.length} encontros de escuta, troca, café e
+                muitas descobertas sobre a forma como amamos.
               </p>
             </Reveal>
-            <div className="mt-14 grid gap-5 sm:grid-cols-2">
-              {evento.encontros.map((e, i) => (
-                <Reveal
-                  key={e.id}
-                  delay={i * 90}
-                  className={`group relative overflow-hidden rounded-3xl border p-7 backdrop-blur-sm transition-colors ${
-                    e.encerrado
-                      ? "border-white/5 bg-white/[0.02]"
-                      : "border-white/10 bg-white/5 hover:bg-white/10"
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`font-display absolute -top-3 -right-1 text-[7rem] leading-none font-bold transition-colors ${
-                      e.encerrado
-                        ? "text-white/[0.03]"
-                        : "text-white/5 group-hover:text-white/10"
-                    }`}
+
+            <Reveal delay={100} className="mt-12">
+              <GaleriaEvento fotos={galeriaEvento} />
+            </Reveal>
+
+            <Reveal className="mt-14">
+              <p className="text-sm font-semibold tracking-[0.18em] text-rose-300 uppercase">
+                Temas da primeira jornada
+              </p>
+              <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {encontrosRealizados.map((e, i) => (
+                  <li
+                    key={e.id}
+                    className="flex gap-4 rounded-2xl border border-white/10 bg-white/5 p-5"
                   >
-                    {i + 1}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p
-                      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide uppercase ${
-                        e.encerrado
-                          ? "bg-white/5 text-blush-200/45 line-through"
-                          : "bg-rose-300/15 text-rose-300"
-                      }`}
+                    <span
+                      aria-hidden
+                      className="font-display text-3xl leading-none font-semibold text-rose-300/60"
                     >
-                      <CoffeeIcon className="h-3.5 w-3.5" />
-                      Encontro {i + 1} · {e.dataLonga}
-                    </p>
-                    {e.encerrado && (
-                      <span className="inline-flex items-center rounded-full border border-white/15 px-3 py-1 text-[0.7rem] font-bold tracking-wide text-blush-200/60 uppercase">
-                        Já aconteceu
+                      {i + 1}
+                    </span>
+                    <span>
+                      <span className="font-display block text-lg leading-snug text-white">
+                        {e.titulo}
                       </span>
-                    )}
-                  </div>
-                  <h3
-                    className={`font-display mt-4 text-2xl font-semibold ${
-                      e.encerrado ? "text-white/40" : "text-white"
-                    }`}
-                  >
-                    {e.titulo}
-                  </h3>
-                  <p
-                    className={`mt-3 leading-relaxed ${
-                      e.encerrado ? "text-blush-200/40" : "text-blush-200/85"
-                    }`}
-                  >
-                    {e.pergunta}
-                  </p>
-                </Reveal>
-              ))}
-            </div>
+                      <span className="mt-1 block text-sm text-blush-200/65">
+                        {e.dataLonga}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
           </div>
         </section>
 
@@ -401,13 +508,16 @@ export default function EventoPage() {
         <section className="bg-cream py-20 sm:py-24">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
             <Reveal className="flex flex-col gap-6 rounded-[2rem] bg-porcelain p-8 shadow-card sm:flex-row sm:items-center sm:p-9">
-              <Image
-                src="/images/marilia.jpg"
-                alt="Psicóloga Marília Santos"
-                width={160}
-                height={160}
-                className="h-32 w-32 shrink-0 rounded-3xl object-cover shadow-card"
-              />
+              <div className="relative h-44 w-36 shrink-0 overflow-hidden rounded-3xl shadow-card">
+                <Image
+                  src={fotosMarilia.cafe.src}
+                  alt="Psicóloga Marília Santos, que conduz o grupo, com uma xícara de café"
+                  fill
+                  quality={85}
+                  sizes="144px"
+                  className="object-cover object-[50%_32%]"
+                />
+              </div>
               <div>
                 <p className="text-xs font-semibold tracking-[0.18em] text-rose-500 uppercase">
                   Quem conduz
@@ -512,8 +622,8 @@ export default function EventoPage() {
                     Inscrições encerradas
                   </h3>
                   <p className="mx-auto mt-2 max-w-md leading-relaxed text-ink-soft">
-                    Os encontros desta turma já foram realizados. Se você quer
-                    participar de uma próxima, fala com a Marília no WhatsApp.
+                    Os encontros desta temporada já foram realizados. Se você
+                    quer participar do próximo, fala com a Marília no WhatsApp.
                   </p>
                   <a
                     href={whatsappUrl(mensagens.duvidaEvento)}
@@ -574,8 +684,9 @@ export default function EventoPage() {
             <Reveal className="mt-14 rounded-[2rem] bg-plum-900 p-8 text-center text-blush-100 sm:p-10">
               <HeartIcon className="mx-auto h-8 w-8 text-rose-300" />
               <p className="font-display mx-auto mt-4 max-w-xl text-2xl font-medium text-white">
-                Se você sente que é hora de compreender melhor a sua forma de
-                amar, esse espaço foi feito para você.
+                {prox
+                  ? "Se dezembro mexe com você, venha atravessá-lo em boa companhia — esse espaço foi feito para você."
+                  : "Se você sente que é hora de compreender melhor a sua forma de amar, esse espaço foi feito para você."}
               </p>
               {inscricoesAbertas && (
                 <a

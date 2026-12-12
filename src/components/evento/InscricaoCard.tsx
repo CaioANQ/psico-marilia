@@ -1,26 +1,38 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { evento, formatBRL, whatsappUrl } from "@/lib/site";
+import {
+  encontrosDisponiveis,
+  evento,
+  formatBRL,
+  nomeDoEncontro,
+  whatsappUrl,
+} from "@/lib/site";
 import { pixPayload } from "@/lib/pix";
 import {
+  ArrowRightIcon,
+  CalendarIcon,
   CheckIcon,
   CopyIcon,
   WhatsAppIcon,
-  ArrowRightIcon,
 } from "@/components/icons";
+
+/** Com um único encontro aberto, ele já vem escolhido (não há o que marcar). */
+const encontroUnico =
+  encontrosDisponiveis.length === 1 ? encontrosDisponiveis[0] : null;
 
 type Etapa = "form" | "pix";
 
 export default function InscricaoCard() {
   const [etapa, setEtapa] = useState<Etapa>("form");
   const [enviando, setEnviando] = useState(false);
-  const [registroOk, setRegistroOk] = useState<boolean | null>(null);
 
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
   const [email, setEmail] = useState("");
-  const [selecionados, setSelecionados] = useState<string[]>([]);
+  const [selecionados, setSelecionados] = useState<string[]>(
+    encontroUnico ? [encontroUnico.optionValue] : [],
+  );
   const [erro, setErro] = useState<string | null>(null);
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -98,7 +110,9 @@ export default function InscricaoCard() {
 
     setEnviando(true);
     try {
-      const res = await fetch("/api/inscricao", {
+      // Registra na planilha da Marília (Google Forms). Se o registro falhar,
+      // nada se perde: a mensagem do comprovante leva todos os dados.
+      await fetch("/api/inscricao", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -108,12 +122,8 @@ export default function InscricaoCard() {
           encontros: selecionados,
         }),
       });
-      const data = (await res.json().catch(() => ({ ok: false }))) as {
-        ok?: boolean;
-      };
-      setRegistroOk(Boolean(data.ok));
     } catch {
-      setRegistroOk(false);
+      // segue para o pagamento mesmo assim
     } finally {
       setEnviando(false);
       setEtapa("pix");
@@ -143,7 +153,7 @@ export default function InscricaoCard() {
     selecionados.includes(e.optionValue),
   );
 
-  const msgComprovante = `Olá, Marília! Acabei de me inscrever no *${evento.nome}* ☕\n\n*Nome:* ${nome.trim()}\n*Encontro(s):* ${encontrosEscolhidos.map((e) => `${e.data} — ${e.titulo}`).join(" · ")}\n*Total:* ${formatBRL(total)}\n\nSegue o comprovante do PIX:`;
+  const msgComprovante = `Olá, Marília! Acabei de me inscrever no *${evento.nome}* ☕\n\n*Nome:* ${nome.trim()}\n*WhatsApp:* ${telefone.trim()}\n*E-mail:* ${email.trim()}\n*Encontro:* ${encontrosEscolhidos.map((e) => `${e.data} — ${e.titulo}`).join(" · ")}\n*Total:* ${formatBRL(total)}\n\nSegue o comprovante do PIX:`;
 
   /* ============ ETAPA 2 — PAGAMENTO PIX ============ */
   if (etapa === "pix") {
@@ -159,14 +169,6 @@ export default function InscricaoCard() {
         </div>
 
         <div className="p-6 sm:p-10">
-          {registroOk === false && (
-            <p className="mb-6 rounded-2xl bg-latte-100 px-4 py-3 text-sm text-latte-800">
-              Não conseguimos registrar sua inscrição automaticamente, mas sem
-              problema: ao enviar o comprovante no WhatsApp seus dados chegam
-              junto. 😉
-            </p>
-          )}
-
           <div className="grid gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:items-start">
             <div className="mx-auto w-full max-w-[240px] text-center">
               <div className="rounded-3xl border border-blush-200 bg-white p-4 shadow-card">
@@ -370,74 +372,78 @@ export default function InscricaoCard() {
           </div>
         </div>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-plum-900">
-            De qual(is) encontro(s) você quer participar?
-            <span className="ml-2 font-normal text-ink-soft">
-              ({formatBRL(evento.precoPorEncontro)} cada)
+        {encontroUnico ? (
+          <div className="flex flex-col gap-4 rounded-2xl border-2 border-plum-500 bg-blush-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-plum-700 text-white">
+                <CalendarIcon className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block text-xs font-bold tracking-wide text-rose-500 uppercase">
+                  Seu encontro · {encontroUnico.dataLonga} · {evento.horario}
+                </span>
+                <span className="font-display mt-1 block text-lg leading-snug font-semibold text-plum-900">
+                  {encontroUnico.titulo}
+                </span>
+                <span className="mt-0.5 block text-sm text-ink-soft">
+                  {nomeDoEncontro(encontroUnico)} · {evento.local}, Ipiranga
+                </span>
+              </span>
+            </div>
+            <span className="shrink-0 self-start rounded-full bg-cream px-4 py-1.5 text-sm font-bold text-plum-800 shadow-card sm:self-center">
+              {formatBRL(evento.precoPorEncontro)}
             </span>
-          </legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {evento.encontros.map((e) => {
-              const ativo = selecionados.includes(e.optionValue);
-              return (
-                <label
-                  key={e.id}
-                  className={`flex items-start gap-3 rounded-2xl border-2 p-4 transition-all ${
-                    e.encerrado
-                      ? "cursor-not-allowed border-blush-100 bg-blush-50/40 opacity-60"
-                      : ativo
-                        ? "cursor-pointer border-plum-500 bg-blush-50 shadow-card"
-                        : "cursor-pointer border-blush-200 bg-white hover:border-blush-300"
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={ativo}
-                    disabled={e.encerrado}
-                    onChange={() => toggleEncontro(e.optionValue)}
-                    className="sr-only"
-                  />
-                  <span
-                    aria-hidden
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
-                      e.encerrado
-                        ? "border-blush-200 bg-blush-100 text-transparent"
-                        : ativo
-                          ? "border-plum-600 bg-plum-600 text-white"
-                          : "border-blush-300 bg-white text-transparent"
+          </div>
+        ) : (
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold text-plum-900">
+              De qual(is) encontro(s) você quer participar?
+              <span className="ml-2 font-normal text-ink-soft">
+                ({formatBRL(evento.precoPorEncontro)} cada)
+              </span>
+            </legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {encontrosDisponiveis.map((e) => {
+                const ativo = selecionados.includes(e.optionValue);
+                return (
+                  <label
+                    key={e.id}
+                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all ${
+                      ativo
+                        ? "border-plum-500 bg-blush-50 shadow-card"
+                        : "border-blush-200 bg-white hover:border-blush-300"
                     }`}
                   >
-                    <CheckIcon className="h-3 w-3" />
-                  </span>
-                  <span>
+                    <input
+                      type="checkbox"
+                      checked={ativo}
+                      onChange={() => toggleEncontro(e.optionValue)}
+                      className="sr-only"
+                    />
                     <span
-                      className={`block text-xs font-bold tracking-wide uppercase ${
-                        e.encerrado
-                          ? "text-ink-soft/60 line-through"
-                          : "text-rose-500"
+                      aria-hidden
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+                        ativo
+                          ? "border-plum-600 bg-plum-600 text-white"
+                          : "border-blush-300 bg-white text-transparent"
                       }`}
                     >
-                      {e.dataLonga}
+                      <CheckIcon className="h-3 w-3" />
                     </span>
-                    <span
-                      className={`mt-0.5 block text-sm leading-snug font-semibold ${
-                        e.encerrado ? "text-ink-soft/70" : "text-plum-900"
-                      }`}
-                    >
-                      {e.titulo}
-                    </span>
-                    {e.encerrado && (
-                      <span className="mt-1.5 inline-flex items-center rounded-full bg-latte-100 px-2.5 py-0.5 text-[0.7rem] font-bold tracking-wide text-latte-800 uppercase">
-                        Já aconteceu
+                    <span>
+                      <span className="block text-xs font-bold tracking-wide text-rose-500 uppercase">
+                        {e.dataLonga}
                       </span>
-                    )}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+                      <span className="mt-0.5 block text-sm leading-snug font-semibold text-plum-900">
+                        {e.titulo}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
 
         {erro && (
           <p
@@ -454,7 +460,7 @@ export default function InscricaoCard() {
             <span className={total > 0 ? "text-plum-600" : "text-ink-soft/60"}>
               {formatBRL(total)}
             </span>
-            {selecionados.length > 0 && (
+            {selecionados.length > 0 && !encontroUnico && (
               <span className="ml-2 text-sm font-normal text-ink-soft">
                 ({selecionados.length}{" "}
                 {selecionados.length === 1 ? "encontro" : "encontros"})

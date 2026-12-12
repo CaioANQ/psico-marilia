@@ -51,21 +51,31 @@ export type Encontro = {
   optionValue: string;
   /** Encontro que já aconteceu: aparece no site, mas sem inscrição */
   encerrado?: boolean;
+  /** Nome exibido no lugar de "Encontro N" (encontros avulsos/especiais) */
+  rotulo?: string;
+  /** Ex.: "quinta-feira" */
+  diaSemana?: string;
+  /** Texto de apresentação do tema (um item por parágrafo) */
+  descricao?: string[];
+  /** Frase de fechamento, exibida em destaque */
+  destaque?: string;
+  /** Para quem é esse encontro */
+  paraQuem?: string[];
 };
 
 export const evento = {
   nome: "Vamos falar de amor?",
   slug: "evento",
   descricaoCurta:
-    "Grupo terapêutico sobre vínculos e formas de amar, conduzido pela psicóloga Marília Santos — 4 encontros no Kiki Café, em setembro e outubro.",
+    "Encontro especial de fim de ano do grupo terapêutico Vamos falar de amor?, com a psicóloga Marília Santos — quinta, 17 de dezembro, às 19h, no Kiki Café (Ipiranga).",
   precoPorEncontro: 65,
   local: "Kiki Café",
   sala: "Sala 1404",
   endereco: "Rua Bom Pastor, 2224 · Ipiranga – São Paulo/SP",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Rua+Bom+Pastor%2C+2224+-+Ipiranga%2C+S%C3%A3o+Paulo+-+SP",
-  mes: "setembro e outubro",
-  diaSemana: "quintas-feiras",
+  /** Primeira jornada do grupo — os 4 encontros já realizados */
+  primeiraJornada: "setembro e outubro",
   horario: "19h às 20h30",
   duracao: "90 minutos",
   pix: {
@@ -137,11 +147,57 @@ export const evento = {
       optionValue: "24/09 - Encontro 4 - Amar de forma mais consciente",
       encerrado: true,
     },
+    {
+      id: "e5",
+      data: "17/12",
+      dataLonga: "17 de dezembro",
+      diaSemana: "quinta-feira",
+      iso: "2026-12-17",
+      rotulo: "Encontro de fim de ano",
+      titulo: "O que o fim do ano desperta em nós",
+      pergunta: "Nem todo mundo espera o fim do ano com alegria.",
+      /**
+       * Opção NOVA — ainda não existe no Google Forms. Enquanto a Marília não
+       * criar no formulário uma opção com exatamente este texto, o Forms
+       * recusa o envio e a inscrição chega só pelo WhatsApp (com todos os
+       * dados). Depois que ela criar, passa a cair na planilha sozinha.
+       */
+      optionValue:
+        "17/12 - Encontro de fim de ano - O que o fim do ano desperta em nós",
+      descricao: [
+        "Para alguns, dezembro significa reencontros. Para outros, conflitos, saudade, solidão ou a sensação de precisar agradar a todos.",
+        "Neste encontro do “Vamos falar de amor?”, vamos conversar sobre as relações que o fim do ano desperta em nós e como podemos atravessar esse período com mais consciência, limites e acolhimento.",
+      ],
+      destaque:
+        "Porque, às vezes, o melhor presente que podemos oferecer é uma forma diferente de nos relacionarmos — com os outros e conosco.",
+      paraQuem: [
+        "Sente o coração apertar quando dezembro se aproxima",
+        "Vai reencontrar a família e já sente o peso de conflitos antigos",
+        "Está atravessando saudade ou solidão nesta época do ano",
+        "Tem dificuldade de dizer não e sente que precisa agradar a todos",
+        "Quer viver o fim do ano com mais limites, consciência e acolhimento",
+      ],
+    },
   ] satisfies Encontro[],
 };
 
 /** Encontros ainda disponíveis para inscrição (os que não aconteceram). */
-export const encontrosDisponiveis = evento.encontros.filter((e) => !e.encerrado);
+export const encontrosDisponiveis: Encontro[] = evento.encontros.filter(
+  (e) => !e.encerrado,
+);
+
+/** Encontros que já aconteceram — a "primeira jornada" do grupo. */
+export const encontrosRealizados: Encontro[] = evento.encontros.filter(
+  (e) => e.encerrado,
+);
+
+/** Próximo encontro com inscrições abertas (o destaque da landing). */
+export const proximoEncontro: Encontro | undefined = encontrosDisponiveis[0];
+
+/** "Encontro de fim de ano" ou "Encontro 3" */
+export function nomeDoEncontro(e: Encontro): string {
+  return e.rotulo ?? `Encontro ${evento.encontros.findIndex((x) => x.id === e.id) + 1}`;
+}
 
 /** Há algum encontro ainda aberto para inscrição? */
 export const inscricoesAbertas = encontrosDisponiveis.length > 0;

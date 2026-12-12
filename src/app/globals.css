@@ -125,6 +125,18 @@ body {
   animation: float-slow 9s ease-in-out infinite;
 }
 
+/* Foto ampliada da galeria */
+@keyframes foto-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -134,8 +146,9 @@ body {
     transform: none;
     transition: none;
   }
-  .float-slow {
-    animation: none;
+  .float-slow,
+  dialog img {
+    animation: none !important;
   }
 }
 

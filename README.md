@@ -9,7 +9,7 @@ inscrição integrada ao Google Forms e pagamento via **PIX** (QR Code + copia e
 | Rota | Descrição |
 | --- | --- |
 | `/` | Site institucional: atendimentos, sobre, avaliações do Google, quando buscar terapia, como funciona, FAQ e contato |
-| `/evento` | Landing do evento: os 4 encontros, local, inscrição em 2 etapas e pagamento PIX |
+| `/evento` | Landing do evento: próximo encontro, galeria de fotos dos encontros já realizados, local, inscrição em 2 etapas e pagamento PIX |
 | `/api/inscricao` | Recebe a inscrição e registra no Google Forms existente da Marília |
 
 ## Como rodar
@@ -31,6 +31,34 @@ Praticamente tudo que muda com frequência está em **`src/lib/site.ts`**:
 Textos das seções ficam em `src/app/page.tsx` (home) e `src/app/evento/page.tsx` +
 `src/components/evento/InscricaoCard.tsx` (evento).
 
+### Encontros do evento
+
+Cada encontro é um item de `evento.encontros` em `src/lib/site.ts`. Os que já
+aconteceram levam `encerrado: true` (aparecem como "primeira jornada", sem
+inscrição); o primeiro sem `encerrado` vira o destaque da landing e da home,
+com tema (`descricao`, `destaque`) e público (`paraQuem`) próprios.
+
+> **Encontro de 17/12 e o Google Forms:** o formulário da Marília só tem as 4
+> datas antigas. Enquanto ela não criar uma opção com **exatamente** o texto do
+> `optionValue` do encontro (`17/12 - Encontro de fim de ano - O que o fim do ano
+> desperta em nós`), o Forms recusa o registro e a inscrição chega só pelo
+> WhatsApp — a mensagem do comprovante já leva nome, WhatsApp, e-mail e encontro.
+> Depois que a opção existir, as inscrições voltam a cair na planilha sozinhas.
+
+### Fotos
+
+Fotos profissionais (ensaio da Marília e encontros no Kiki Café), já tratadas e
+otimizadas (2000 px no lado maior, ~150–450 KB cada):
+
+- `public/images/marilia/` — ensaio no consultório, no Museu do Ipiranga e no café
+- `public/images/evento/` — primeira jornada do "Vamos falar de amor?" (cor
+  levemente corrigida: a luz do café deixava tudo muito alaranjado)
+- `public/images/og-home.jpg` e `og-evento.jpg` — prévias de compartilhamento (1200×630)
+
+Caminhos e textos alternativos ficam em **`src/lib/fotos.ts`** (a ordem de
+`galeriaEvento` é a ordem do mosaico). O `next/image` gera as versões menores
+(AVIF/WebP) automaticamente.
+
 ### Avaliações do Google
 
 As avaliações exibidas na home (seção `#avaliacoes`, selo no topo e no card do
@@ -51,8 +79,8 @@ lista — a ordem da lista é a ordem do carrossel.
 4. A pessoa envia o comprovante pelo WhatsApp com mensagem pré-preenchida (nome,
    encontros e total) — e a Marília confirma a vaga.
 
-> Se o Google Forms estiver fora do ar, o fluxo continua: os dados vão na mensagem
-> do WhatsApp junto com o comprovante.
+> Se o Google Forms estiver fora do ar (ou recusar a opção), o fluxo continua sem
+> aviso para a pessoa: os dados vão na mensagem do WhatsApp junto com o comprovante.
 
 ## Deploy
 

@@ -7,11 +7,13 @@ import Reveal from "@/components/Reveal";
 import CarrosselAvaliacoes from "@/components/avaliacoes/CarrosselAvaliacoes";
 import Estrelas from "@/components/avaliacoes/Estrelas";
 import { avaliacoes, google } from "@/lib/avaliacoes";
+import { fotosEvento, fotosMarilia } from "@/lib/fotos";
 import {
   evento,
   formatBRL,
   inscricoesAbertas,
   mensagens,
+  proximoEncontro,
   site,
   whatsappUrl,
 } from "@/lib/site";
@@ -35,8 +37,9 @@ const servicos = [
     duracao: "Sessões de 50 min",
     descricao:
       "Um espaço só seu, para compreender seus padrões, fortalecer sua autonomia emocional e se posicionar com mais clareza nas relações.",
-    imagem: "/images/terapia-individual.jpg",
-    alt: "Sessão de terapia individual em consultório acolhedor",
+    imagem: fotosMarilia.consultorioPoltrona.src,
+    alt: "Marília Santos na poltrona do consultório, no Ipiranga",
+    foco: "object-[50%_72%]",
     mensagem: mensagens.individual,
   },
   {
@@ -44,8 +47,9 @@ const servicos = [
     duracao: "Sessões de 1h20",
     descricao:
       "Terapia de casal e de vínculos: para melhorar a comunicação, compreender os conflitos e construir uma relação mais consciente — juntos.",
-    imagem: "/images/terapia-relacionamentos.jpg",
-    alt: "Casal em sessão de terapia de casal conversando com a psicóloga",
+    imagem: fotosMarilia.museuDoIpiranga.src,
+    alt: fotosMarilia.museuDoIpiranga.alt,
+    foco: "object-[62%_40%]",
     mensagem: mensagens.relacionamentos,
   },
   {
@@ -53,8 +57,9 @@ const servicos = [
     duracao: "Encontros em grupo",
     descricao:
       "Espaço de troca e elaboração emocional, com foco em vínculos, pertencimento e nos padrões que repetimos ao amar.",
-    imagem: "/images/grupo.jpg",
-    alt: "Grupo terapêutico reunido em círculo conversando",
+    imagem: fotosEvento.mariliaConduzindo.src,
+    alt: "Marília Santos conduzindo um encontro do grupo terapêutico Vamos falar de amor?",
+    foco: "object-[35%_40%]",
     mensagem: mensagens.grupos,
   },
 ];
@@ -227,14 +232,15 @@ export default function Home() {
                 aria-hidden
                 className="absolute -bottom-10 -left-8 h-36 w-36 rounded-full bg-rose-300/50 blur-3xl"
               />
-              <div className="arch relative overflow-hidden border-8 border-cream shadow-lift">
+              <div className="arch relative aspect-[4/5] overflow-hidden border-8 border-cream shadow-lift">
                 <Image
-                  src="/images/marilia.jpg"
-                  alt="Marília Santos, psicóloga clínica"
-                  width={520}
-                  height={620}
+                  src={fotosMarilia.retrato.src}
+                  alt={fotosMarilia.retrato.alt}
+                  fill
                   priority
-                  className="h-full w-full object-cover"
+                  quality={85}
+                  sizes="(max-width: 1024px) 384px, 448px"
+                  className="object-cover object-[50%_22%]"
                 />
               </div>
               <div className="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-full bg-cream px-5 py-2.5 shadow-card">
@@ -278,8 +284,9 @@ export default function Home() {
                       src={s.imagem}
                       alt={s.alt}
                       fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      quality={85}
+                      sizes="(max-width: 768px) 100vw, 360px"
+                      className={`object-cover transition-transform duration-700 group-hover:scale-105 ${s.foco}`}
                     />
                     <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-cream/90 px-3 py-1 text-xs font-semibold text-plum-700 backdrop-blur">
                       <ClockIcon className="h-3.5 w-3.5" />
@@ -312,19 +319,32 @@ export default function Home() {
         {/* ===== SOBRE ===== */}
         <section id="sobre" className="scroll-mt-24 overflow-hidden py-20 sm:py-28">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
-            <Reveal className="relative mx-auto w-full max-w-sm">
+            <Reveal className="relative mx-auto mb-10 w-full max-w-sm sm:mb-0">
               <div
                 aria-hidden
                 className="absolute -top-6 -left-6 h-full w-full rounded-[2rem] bg-blush-200"
               />
-              <div className="relative overflow-hidden rounded-[2rem] shadow-lift">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift">
                 <Image
-                  src="/images/marilia.jpg"
-                  alt="Marília Santos sorrindo"
-                  width={480}
-                  height={560}
-                  className="h-full w-full object-cover"
+                  src={fotosMarilia.consultorio.src}
+                  alt={fotosMarilia.consultorio.alt}
+                  fill
+                  quality={85}
+                  sizes="384px"
+                  className="object-cover object-[50%_30%]"
                 />
+              </div>
+              <div className="absolute -bottom-10 -left-4 w-28 overflow-hidden rounded-2xl border-4 border-cream shadow-lift sm:-left-12 sm:w-36">
+                <div className="relative aspect-[3/4]">
+                  <Image
+                    src={fotosMarilia.ipirangaRetrato.src}
+                    alt={fotosMarilia.ipirangaRetrato.alt}
+                    fill
+                    quality={85}
+                    sizes="144px"
+                    className="object-cover object-[50%_25%]"
+                  />
+                </div>
               </div>
               <div className="absolute -right-4 -bottom-6 rounded-2xl bg-cream p-4 shadow-card sm:-right-8">
                 <p className="font-display text-3xl font-semibold text-plum-700">
@@ -537,44 +557,79 @@ export default function Home() {
         {/* ===== BANNER EVENTO ===== */}
         <section className="py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="wash-event grain relative overflow-hidden rounded-[2.5rem] px-6 py-12 shadow-soft sm:px-12 sm:py-16">
-              <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <Reveal className="wash-event grain relative overflow-hidden rounded-[2.5rem] px-6 py-10 shadow-soft sm:px-12 sm:py-14">
+              <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
                 <div>
                   <p className="inline-flex items-center gap-2 rounded-full bg-cream/80 px-4 py-1.5 text-xs font-semibold tracking-wide text-latte-800 uppercase backdrop-blur">
                     <CoffeeIcon className="h-4 w-4" />
-                    Grupo terapêutico · {evento.mes} · {evento.local}
+                    {proximoEncontro
+                      ? `${proximoEncontro.rotulo ?? "Próximo encontro"} · ${proximoEncontro.data} · ${evento.local}`
+                      : `Grupo terapêutico · ${evento.local}`}
                   </p>
                   <h2 className="font-display mt-4 text-3xl font-semibold text-plum-900 sm:text-4xl lg:text-[2.6rem]">
                     {evento.nome}
                   </h2>
-                  <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
-                    4 encontros para compreender por que amamos como amamos —
-                    em um ambiente acolhedor, intimista e com um bom café.
-                  </p>
-                  <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-plum-800">
-                    <span className="inline-flex items-center gap-2">
-                      <CalendarIcon className="h-4 w-4 text-latte-600" />
-                      Quintas de {evento.mes}
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <ClockIcon className="h-4 w-4 text-latte-600" />
-                      {evento.horario}
-                    </span>
-                    <span className="inline-flex items-center gap-2">
-                      <HeartIcon className="h-4 w-4 text-latte-600" />
-                      {formatBRL(evento.precoPorEncontro)} por encontro
-                    </span>
-                  </div>
-                </div>
-                <div className="flex lg:justify-end">
+                  {proximoEncontro ? (
+                    <>
+                      <p className="font-display mt-2 text-xl font-medium text-plum-700 sm:text-2xl">
+                        {proximoEncontro.titulo}
+                      </p>
+                      <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
+                        {proximoEncontro.pergunta} Um encontro para conversar
+                        sobre as relações que dezembro desperta — com mais
+                        consciência, limites e acolhimento.
+                      </p>
+                      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-plum-800">
+                        <span className="inline-flex items-center gap-2">
+                          <CalendarIcon className="h-4 w-4 text-latte-600" />
+                          {proximoEncontro.dataLonga}
+                        </span>
+                        <span className="inline-flex items-center gap-2">
+                          <ClockIcon className="h-4 w-4 text-latte-600" />
+                          {evento.horario}
+                        </span>
+                        <span className="inline-flex items-center gap-2">
+                          <HeartIcon className="h-4 w-4 text-latte-600" />
+                          {formatBRL(evento.precoPorEncontro)}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
+                      Encontros em grupo para compreender por que amamos como
+                      amamos — em um ambiente acolhedor, intimista e com um bom
+                      café.
+                    </p>
+                  )}
                   <Link
                     href="/evento"
-                    className="group inline-flex items-center gap-3 rounded-full bg-plum-700 px-8 py-4 text-base font-semibold text-white shadow-card transition-all hover:-translate-y-0.5 hover:bg-plum-800 hover:shadow-lift"
+                    className="group mt-8 inline-flex items-center gap-3 rounded-full bg-plum-700 px-8 py-4 text-base font-semibold text-white shadow-card transition-all hover:-translate-y-0.5 hover:bg-plum-800 hover:shadow-lift"
                   >
-                    {inscricoesAbertas ? "Conhecer o evento e se inscrever" : "Conhecer o evento"}
+                    {inscricoesAbertas ? "Conhecer o encontro e se inscrever" : "Conhecer o evento"}
                     <ArrowRightIcon className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </div>
+
+                <Link
+                  href="/evento"
+                  aria-label={`Ver fotos e detalhes do ${evento.nome}`}
+                  className="group relative mx-auto block w-full max-w-md lg:max-w-none"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border-8 border-cream shadow-lift transition-transform duration-500 group-hover:-rotate-1 lg:aspect-[4/4.2]">
+                    <Image
+                      src={fotosEvento.turma.src}
+                      alt={fotosEvento.turma.alt}
+                      fill
+                      quality={85}
+                      sizes="(max-width: 1024px) 448px, 420px"
+                      className="object-cover object-[50%_58%] transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  <span className="absolute -bottom-4 left-6 inline-flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-xs font-semibold text-plum-800 shadow-card">
+                    <HeartIcon className="h-3.5 w-3.5 text-rose-400" />
+                    Turma de {evento.primeiraJornada}
+                  </span>
+                </Link>
               </div>
             </Reveal>
           </div>
@@ -616,7 +671,24 @@ export default function Home() {
         {/* ===== CONTATO ===== */}
         <section id="contato" className="wash grain relative scroll-mt-24 py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div className="grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+              <Reveal className="relative mx-auto w-full max-w-xs sm:max-w-sm lg:order-none">
+                <div className="arch relative aspect-[4/5] overflow-hidden border-8 border-cream shadow-lift">
+                  <Image
+                    src={fotosMarilia.online.src}
+                    alt={fotosMarilia.online.alt}
+                    fill
+                    quality={85}
+                    sizes="(max-width: 640px) 320px, 384px"
+                    className="object-cover object-[50%_35%]"
+                  />
+                </div>
+                <p className="absolute -bottom-4 left-1/2 inline-flex w-max -translate-x-1/2 items-center gap-2 rounded-full bg-cream px-4 py-2 text-sm font-semibold text-plum-800 shadow-card">
+                  <VideoIcon className="h-4 w-4 text-rose-400" />
+                  Online para todo o Brasil
+                </p>
+              </Reveal>
+              <div>
               <Reveal>
                 <p className="text-sm font-semibold tracking-[0.18em] text-rose-500 uppercase">
                   Contato
@@ -641,9 +713,9 @@ export default function Home() {
                   </a>
                 </div>
               </Reveal>
-              <Reveal delay={120}>
-                <div className="rounded-3xl bg-cream p-7 shadow-soft sm:p-9">
-                  <ul className="space-y-6">
+              <Reveal delay={120} className="mt-10">
+                <div className="rounded-3xl bg-cream p-7 shadow-soft sm:p-8">
+                  <ul className="grid gap-6 sm:grid-cols-2">
                     <li className="flex items-start gap-4">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blush-100 text-plum-700">
                         <WhatsAppIcon className="h-5 w-5" />
@@ -684,7 +756,7 @@ export default function Home() {
                         </a>
                       </div>
                     </li>
-                    <li className="flex items-start gap-4">
+                    <li className="flex items-start gap-4 sm:col-span-2">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blush-100 text-plum-700">
                         <VideoIcon className="h-5 w-5" />
                       </span>
@@ -700,6 +772,7 @@ export default function Home() {
                   </ul>
                 </div>
               </Reveal>
+              </div>
             </div>
           </div>
         </section>
