@@ -114,27 +114,23 @@ export const fotosEvento = {
     alt: "Grupo reunido em roda de conversa à mesa do café",
     ...paisagem,
   },
-  turma: {
-    src: "/images/evento/turma.jpg",
-    alt: "Foto da turma reunida com Marília Santos, segurando um cartaz de post-its com a pergunta “O que é o amor?”",
-    ...retrato,
-  },
 } satisfies Record<string, Foto>;
 
 /**
- * Ordem da galeria da landing (fotos que não estão no topo da página).
- * O mosaico usa colunas CSS, preenchidas de cima para baixo. Com 3 retratos e
- * 6 paisagens nesta ordem, as colunas terminam alinhadas tanto em 3 colunas
- * (desktop: um retrato + duas paisagens cada) quanto em 2 (celular).
+ * Ordem da galeria da landing (fotos que não estão no topo da página), em
+ * grade de quadrados: 4 por linha no computador, 2 no celular.
+ *
+ * Privacidade: a foto posada da turma (todos de frente) foi retirada do site
+ * a pedido da Marília em 13/12/2026. Preferir fotos de costas, desfocadas ou
+ * centradas nela.
  */
 export const galeriaEvento: Foto[] = [
   fotosEvento.ambiente,
   fotosEvento.mariliaChegando,
   fotosEvento.partilha,
-  fotosEvento.risadas,
   fotosEvento.conversa,
   fotosEvento.escrita,
+  fotosEvento.risadas,
   fotosEvento.mariliaAnotando,
   fotosEvento.roda,
-  fotosEvento.turma,
 ];

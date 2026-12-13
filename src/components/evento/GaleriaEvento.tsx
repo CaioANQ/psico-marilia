@@ -8,7 +8,7 @@ import type { Foto } from "@/lib/fotos";
 type Props = { fotos: Foto[] };
 
 /**
- * Galeria em mosaico (colunas) que abre cada foto em tela cheia.
+ * Galeria em grade de quadrados que abre cada foto inteira em tela cheia.
  * Na foto ampliada: setas do teclado, botões ou deslizar o dedo para navegar.
  */
 export default function GaleriaEvento({ fotos }: Props) {
@@ -30,22 +30,21 @@ export default function GaleriaEvento({ fotos }: Props) {
 
   return (
     <>
-      <ul className="columns-2 gap-3 sm:gap-4 lg:columns-3">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {fotos.map((f, i) => (
-          <li key={f.src} className="mb-3 break-inside-avoid sm:mb-4">
+          <li key={f.src}>
             <button
               type="button"
               onClick={() => setAberta(i)}
               aria-label={`Ampliar foto: ${f.alt}`}
-              className="group relative block w-full overflow-hidden rounded-2xl bg-plum-800 shadow-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-300 sm:rounded-3xl"
+              className="group relative block aspect-square w-full overflow-hidden rounded-2xl bg-plum-800 shadow-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-300 sm:rounded-3xl"
             >
               <Image
                 src={f.src}
                 alt=""
-                width={f.width}
-                height={f.height}
-                sizes="(max-width: 1024px) 50vw, 360px"
-                className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                fill
+                sizes="(max-width: 1024px) 50vw, 280px"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
               <span
                 aria-hidden

@@ -89,7 +89,7 @@ const eventoJsonLd = {
       eventStatus: "https://schema.org/EventScheduled",
       image: [
         `${site.url}/images/og-evento.jpg`,
-        `${site.url}${fotosEvento.turma.src}`,
+        `${site.url}${fotosEvento.mariliaChegando.src}`,
       ],
       inLanguage: "pt-BR",
       location: {

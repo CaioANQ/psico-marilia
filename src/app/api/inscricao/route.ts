@@ -8,6 +8,10 @@ type Body = {
   telefone?: string;
   email?: string;
   encontros?: string[];
+  /** Declaração de ciência (obrigatória) */
+  ciente?: boolean;
+  /** Autorização de uso de imagem (opcional) */
+  usoImagem?: boolean;
 };
 
 /**
@@ -33,7 +37,10 @@ export async function POST(request: Request) {
   );
   const selecionados = encontros.filter((e) => validOptions.has(e));
 
-  if (!nome || !telefone || !email || selecionados.length === 0) {
+  // A declaração de ciência é obrigatória. Ela e a autorização de imagem
+  // ainda não existem no Google Forms — por enquanto o registro vai na
+  // mensagem do comprovante (WhatsApp).
+  if (!nome || !telefone || !email || selecionados.length === 0 || body.ciente !== true) {
     return NextResponse.json({ ok: false, error: "missing_fields" }, { status: 400 });
   }
 

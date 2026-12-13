@@ -658,17 +658,17 @@ export default function Home() {
                 >
                   <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border-8 border-cream shadow-lift transition-transform duration-500 group-hover:-rotate-1 lg:aspect-[4/4.2]">
                     <Image
-                      src={fotosEvento.turma.src}
-                      alt={fotosEvento.turma.alt}
+                      src={fotosEvento.mariliaChegando.src}
+                      alt={fotosEvento.mariliaChegando.alt}
                       fill
                       quality={85}
                       sizes="(max-width: 1024px) 448px, 420px"
-                      className="object-cover object-[50%_58%] transition-transform duration-700 group-hover:scale-105"
+                      className="object-cover object-[50%_45%] transition-transform duration-700 group-hover:scale-105"
                     />
                   </div>
                   <span className="absolute -bottom-4 left-6 inline-flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-xs font-semibold text-plum-800 shadow-card">
                     <HeartIcon className="h-3.5 w-3.5 text-rose-400" />
-                    Turma de {evento.primeiraJornada}
+                    Primeira jornada · {evento.primeiraJornada}
                   </span>
                 </Link>
               </div>

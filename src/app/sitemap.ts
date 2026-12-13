@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: revisado,
       changeFrequency: "weekly",
       priority: 0.8,
-      images: [`${site.url}/images/evento/turma.jpg`],
+      images: [`${site.url}/images/evento/marilia-chegando.jpg`],
     },
   ];
 }

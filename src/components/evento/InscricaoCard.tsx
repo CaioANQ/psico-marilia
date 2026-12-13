@@ -23,6 +23,22 @@ const encontroUnico =
 
 type Etapa = "form" | "pix";
 
+/**
+ * Textos da declaração e da autorização de imagem — redigidos pela Marília.
+ * Não alterar sem combinar com ela.
+ */
+const declaracao = {
+  ciencia: [
+    `Declaro estar ciente de que o “${evento.nome}” é um encontro de psicoeducação e reflexão sobre relacionamentos, conduzido por psicóloga, não se caracterizando como psicoterapia, atendimento psicológico ou serviço de urgência/emergência em saúde mental.`,
+    "Comprometo-me a respeitar os demais participantes, contribuindo para um ambiente acolhedor e preservando a privacidade das pessoas presentes, não divulgando relatos ou informações pessoais compartilhadas durante os encontros sem autorização.",
+  ],
+  imagemContexto: `Durante os encontros poderão ser realizados registros fotográficos e/ou em vídeo para divulgação do projeto “${evento.nome}”. A autorização abaixo é voluntária e não é condição para participar do encontro.`,
+  imagem: [
+    "Autorizo o uso da minha imagem e, quando aplicável, da minha voz, em fotografias e vídeos produzidos durante o evento, para divulgação do projeto e de suas futuras edições, em redes sociais, site e demais materiais institucionais.",
+    "Estou ciente de que esta autorização é gratuita e poderá ser revogada para utilizações futuras por meio de solicitação à organização, sem efeitos sobre materiais já publicados.",
+  ],
+};
+
 export default function InscricaoCard() {
   const [etapa, setEtapa] = useState<Etapa>("form");
   const [enviando, setEnviando] = useState(false);
@@ -33,6 +49,8 @@ export default function InscricaoCard() {
   const [selecionados, setSelecionados] = useState<string[]>(
     encontroUnico ? [encontroUnico.optionValue] : [],
   );
+  const [ciente, setCiente] = useState(false);
+  const [usoImagem, setUsoImagem] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -107,6 +125,10 @@ export default function InscricaoCard() {
       setErro("Escolha pelo menos um encontro para participar.");
       return;
     }
+    if (!ciente) {
+      setErro("Para continuar, marque a declaração de ciência.");
+      return;
+    }
 
     setEnviando(true);
     try {
@@ -120,6 +142,8 @@ export default function InscricaoCard() {
           telefone: telefone.trim(),
           email: email.trim(),
           encontros: selecionados,
+          ciente,
+          usoImagem,
         }),
       });
     } catch {
@@ -153,7 +177,7 @@ export default function InscricaoCard() {
     selecionados.includes(e.optionValue),
   );
 
-  const msgComprovante = `Olá, Marília! Acabei de me inscrever no *${evento.nome}* ☕\n\n*Nome:* ${nome.trim()}\n*WhatsApp:* ${telefone.trim()}\n*E-mail:* ${email.trim()}\n*Encontro:* ${encontrosEscolhidos.map((e) => `${e.data} — ${e.titulo}`).join(" · ")}\n*Total:* ${formatBRL(total)}\n\nSegue o comprovante do PIX:`;
+  const msgComprovante = `Olá, Marília! Acabei de me inscrever no *${evento.nome}* ☕\n\n*Nome:* ${nome.trim()}\n*WhatsApp:* ${telefone.trim()}\n*E-mail:* ${email.trim()}\n*Encontro:* ${encontrosEscolhidos.map((e) => `${e.data} — ${e.titulo}`).join(" · ")}\n*Total:* ${formatBRL(total)}\n*Declaração de ciência:* li e concordo\n*Uso de imagem:* ${usoImagem ? "autorizo" : "não autorizo"}\n\nSegue o comprovante do PIX:`;
 
   /* ============ ETAPA 2 — PAGAMENTO PIX ============ */
   if (etapa === "pix") {
@@ -445,6 +469,45 @@ export default function InscricaoCard() {
           </fieldset>
         )}
 
+        <fieldset className="space-y-4 border-t border-blush-100 pt-5">
+          <legend className="sr-only">Declaração e autorização</legend>
+
+          <div>
+            <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-plum-900">
+              Declaração de ciência
+              <span className="rounded-full bg-plum-700 px-2 py-0.5 text-[0.7rem] font-semibold text-white">
+                Obrigatório
+              </span>
+            </p>
+            <CaixaDeAceite
+              marcado={ciente}
+              aoMudar={(v) => {
+                setCiente(v);
+                if (v) setErro(null);
+              }}
+              destaque={!!erro && !ciente && erro.includes("declaração")}
+              paragrafos={declaracao.ciencia}
+            />
+          </div>
+
+          <div>
+            <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-plum-900">
+              Uso de imagem
+              <span className="rounded-full bg-blush-200 px-2 py-0.5 text-[0.7rem] font-semibold text-plum-800">
+                Opcional
+              </span>
+            </p>
+            <p className="mb-2 text-sm leading-relaxed text-ink-soft">
+              {declaracao.imagemContexto}
+            </p>
+            <CaixaDeAceite
+              marcado={usoImagem}
+              aoMudar={setUsoImagem}
+              paragrafos={declaracao.imagem}
+            />
+          </div>
+        </fieldset>
+
         {erro && (
           <p
             role="alert"
@@ -489,5 +552,54 @@ export default function InscricaoCard() {
         </p>
       </div>
     </form>
+  );
+}
+
+/** Caixa de seleção grande, com o texto inteiro clicável (declaração/autorização). */
+function CaixaDeAceite({
+  marcado,
+  aoMudar,
+  paragrafos,
+  destaque = false,
+}: {
+  marcado: boolean;
+  aoMudar: (valor: boolean) => void;
+  paragrafos: string[];
+  destaque?: boolean;
+}) {
+  return (
+    <label
+      className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-blush-200 ${
+        marcado
+          ? "border-plum-500 bg-blush-50"
+          : destaque
+            ? "border-rose-400 bg-white"
+            : "border-blush-200 bg-white hover:border-blush-300"
+      }`}
+    >
+      <input
+        type="checkbox"
+        checked={marcado}
+        onChange={(e) => aoMudar(e.target.checked)}
+        className="sr-only"
+      />
+      <span
+        aria-hidden
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+          marcado
+            ? "border-plum-600 bg-plum-600 text-white"
+            : "border-blush-300 bg-white text-transparent"
+        }`}
+      >
+        <CheckIcon className="h-3 w-3" />
+      </span>
+      <span className="space-y-2 text-sm leading-relaxed text-plum-900">
+        {paragrafos.map((p) => (
+          <span key={p} className="block">
+            {p}
+          </span>
+        ))}
+      </span>
+    </label>
   );
 }
